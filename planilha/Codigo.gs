@@ -12,36 +12,71 @@
  */
 
 const ABA = "Visitas";
+// Colunas que o coordenador vê. ID e Código ficam no fim, escondidas: o sistema usa para achar a visita.
 const COLUNAS = [
-  "ID", "Criado em", "Coordenador", "Data da visita", "Hora", "Empreendimento", "Unidade", "Local",
-  "Imobiliária", "Corretor", "WhatsApp corretor", "Cliente", "WhatsApp cliente",
-  "Status", "Motivo", "Sugestão de novo horário", "Comentário do cliente", "Respondido em", "Link", "Código"
+  "Data da visita", "Hora", "Empreendimento", "Unidade", "Imobiliária", "Corretor", "Cliente",
+  "Status", "Motivo", "Coordenador", "ID", "Código"
 ];
 const COL = Object.fromEntries(COLUNAS.map((c, i) => [c, i + 1]));
+const LARGURAS = {
+  "Data da visita": 110, "Hora": 70, "Empreendimento": 200, "Unidade": 90, "Imobiliária": 130,
+  "Corretor": 140, "Cliente": 170, "Status": 115, "Motivo": 320, "Coordenador": 130, "ID": 80, "Código": 80
+};
+const STATUS = ["Pendente", "Confirmado", "Negado"];
 
 function configurar() {
   const ss = SpreadsheetApp.getActive();
   let sh = ss.getSheetByName(ABA);
+  // Se a aba estiver no modelo antigo, recria do zero (apaga as linhas de teste).
+  if (sh && sh.getRange(1, 1, 1, COLUNAS.length).getValues()[0].join("|") !== COLUNAS.join("|")) {
+    if (sh.getFilter()) sh.getFilter().remove();
+    sh.showColumns(1, sh.getMaxColumns());
+    sh.getRange(1, 1, sh.getMaxRows(), sh.getMaxColumns()).clearDataValidations();
+    sh.clear();
+  }
   if (!sh) sh = ss.insertSheet(ABA, 0);
-  sh.getRange(1, 1, 1, COLUNAS.length).setValues([COLUNAS])
-    .setFontWeight("bold").setBackground("#1a2632").setFontColor("#ffffff");
-  sh.setFrozenRows(1);
-  sh.getRange(2, COL["ID"], sh.getMaxRows() - 1, 1).setNumberFormat("@");
-  ["WhatsApp corretor", "WhatsApp cliente"].forEach((c) => sh.getRange(2, COL[c], sh.getMaxRows() - 1, 1).setNumberFormat("@"));
-  sh.setColumnWidths(1, COLUNAS.length, 140);
-  sh.setColumnWidth(COL["Link"], 260);
-  sh.hideColumns(COL["Código"]);
 
-  // Cores do status
-  const faixa = sh.getRange(2, COL["Status"], sh.getMaxRows() - 1, 1);
+  // Só as colunas necessárias, nada sobrando à direita
+  const extras = sh.getMaxColumns() - COLUNAS.length;
+  if (extras > 0) sh.deleteColumns(COLUNAS.length + 1, extras);
+  if (extras < 0) sh.insertColumnsAfter(sh.getMaxColumns(), -extras);
+
+  const linhas = sh.getMaxRows() - 1;
+  const tudo = sh.getRange(1, 1, sh.getMaxRows(), COLUNAS.length);
+  tudo.setFontFamily("Arial").setFontSize(11).setVerticalAlignment("middle");
+
+  sh.getRange(1, 1, 1, COLUNAS.length).setValues([COLUNAS])
+    .setFontWeight("bold").setBackground("#1a2632").setFontColor("#ffffff")
+    .setHorizontalAlignment("center").setWrap(true);
+  sh.setRowHeight(1, 36);
+  sh.setFrozenRows(1);
+
+  // Tudo como texto, para a planilha não transformar data e hora em outra coisa
+  sh.getRange(2, 1, linhas, COLUNAS.length).setNumberFormat("@").setWrap(true);
+  ["Data da visita", "Hora", "Unidade", "Status"].forEach((c) =>
+    sh.getRange(2, COL[c], linhas, 1).setHorizontalAlignment("center"));
+  COLUNAS.forEach((c) => sh.setColumnWidth(COL[c], LARGURAS[c]));
+  sh.hideColumns(COL["ID"], 2);
+
+  // Status: lista para escolher e cores
+  const faixa = sh.getRange(2, COL["Status"], linhas, 1);
+  faixa.setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(STATUS, true).build())
+    .setFontWeight("bold");
   const regra = (txt, fundo, cor) => SpreadsheetApp.newConditionalFormatRule()
     .whenTextEqualTo(txt).setBackground(fundo).setFontColor(cor).setRanges([faixa]).build();
   sh.setConditionalFormatRules([
     regra("Confirmado", "#e9f5ee", "#1f7a4d"),
-    regra("Não vai", "#fbecea", "#a33a2c"),
+    regra("Negado", "#fbecea", "#a33a2c"),
     regra("Pendente", "#fff8e8", "#6b5320")
   ]);
-  if (sh.getFilter() == null) sh.getRange(1, 1, sh.getMaxRows(), COLUNAS.length).createFilter();
+
+  // Linhas zebradas e filtro
+  sh.getBandings().forEach((b) => b.remove());
+  sh.getRange(1, 1, sh.getMaxRows(), COLUNAS.length)
+    .applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, true, false)
+    .setHeaderRowColor("#1a2632");
+  if (sh.getFilter()) sh.getFilter().remove();
+  sh.getRange(1, 1, sh.getMaxRows(), COLUNAS.length).createFilter();
 
   const padrao = ss.getSheetByName("Página1") || ss.getSheetByName("Sheet1");
   if (padrao && padrao.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(padrao);
@@ -68,16 +103,14 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents || "{}");
     const sh = SpreadsheetApp.getActive().getSheetByName(ABA);
     if (!sh) throw new Error("Rode a função configurar primeiro.");
-    const agora = new Date();
 
     if (d.acao === "criar") {
       if (!acharLinha(sh, d.id)) {
         sh.appendRow(linha({
-          "ID": d.id, "Criado em": agora, "Coordenador": d.coordenador,
           "Data da visita": dataBR(d.data), "Hora": d.hora, "Empreendimento": d.empreendimento,
-          "Unidade": d.unidade, "Local": d.local, "Imobiliária": d.imobiliaria, "Corretor": d.corretor,
-          "WhatsApp corretor": d.whatsCorretor, "Cliente": d.cliente, "WhatsApp cliente": d.whatsCliente,
-          "Status": "Pendente", "Link": d.link, "Código": d.codigo
+          "Unidade": d.unidade, "Imobiliária": d.imobiliaria, "Corretor": d.corretor,
+          "Cliente": d.cliente, "Status": "Pendente", "Coordenador": d.coordenador,
+          "ID": d.id, "Código": d.codigo
         }));
       }
     } else if (d.acao === "responder") {
@@ -86,15 +119,18 @@ function doPost(e) {
         // Visita criada sem planilha conectada: registra a partir dos dados do link
         const v = d.visita || {};
         sh.appendRow(linha({
-          "ID": d.id || "", "Criado em": agora, "Data da visita": dataBR(v.d), "Hora": v.h,
-          "Empreendimento": v.e, "Unidade": v.u, "Local": v.l, "Imobiliária": v.bn || v.b,
-          "Corretor": v.c, "WhatsApp corretor": v.w, "Cliente": v.n
+          "Data da visita": dataBR(v.d), "Hora": v.h, "Empreendimento": v.e, "Unidade": v.u,
+          "Imobiliária": v.bn || v.b, "Corretor": v.c, "Cliente": v.n, "ID": d.id || ""
         }));
         r = sh.getLastRow();
       }
-      sh.getRange(r, COL["Status"], 1, 5).setValues([[
-        d.status, d.motivo || "", d.novoHorario || "", d.comentario || "", agora
-      ]]);
+      const confirmou = d.status === "Confirmado";
+      const motivo = confirmou ? "" : [
+        d.motivo,
+        d.novoHorario ? "Sugere: " + d.novoHorario : "",
+        d.comentario ? "Obs.: " + d.comentario : ""
+      ].filter(Boolean).join(" · ");
+      sh.getRange(r, COL["Status"], 1, 2).setValues([[confirmou ? "Confirmado" : "Negado", motivo]]);
     }
     return json({ ok: true, id: d.id });
   } catch (err) {
