@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1a2632">
+  <meta name="robots" content="noindex">
+  <title>Coordenação de visitas · Avanço Realizações</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="top">
+    <span class="brand" aria-label="Avanço Realizações">
+      <svg class="logo" viewBox="0 0 194 58" role="img" aria-label="Avanço Realizações Imobiliárias"><image href="assets/simbolo.png" x="0" y="0" width="41" height="57"/><text x="194" y="15" text-anchor="end" letter-spacing="0.5" font-family="Montserrat, Poppins, sans-serif" font-weight="600" font-size="5.9" fill="#fff">REALIZAÇÕES IMOBILIÁRIAS</text><text x="56" y="43" textLength="137" lengthAdjust="spacing" font-family="Montserrat, Poppins, sans-serif" font-weight="600" font-size="30" fill="#fff">AVANÇO</text></svg>
+    </span>
+  </header>
+
+  <main>
+    <section class="card fade-in">
+      <p class="eyebrow">Coordenação de visitas</p>
+      <h1>Novo link de confirmação</h1>
+      <p class="lead">O link vai para o corretor, que encaminha ao cliente. A resposta cai na planilha e no WhatsApp do corretor.</p>
+
+      <form id="gen" autocomplete="off">
+        <label class="field" for="imob">Imobiliária</label>
+        <select id="imob" required></select>
+
+        <div id="box-aut" class="hidden">
+          <label class="field" for="bn">Nome que aparece no topo</label>
+          <input type="text" id="bn" placeholder="Ex.: Cardoso Imóveis" maxlength="40">
+        </div>
+
+        <div class="grid2">
+          <div>
+            <label class="field" for="c">Corretor</label>
+            <input type="text" id="c" placeholder="Ex.: Felipe Andrade" list="corretores" required>
+            <datalist id="corretores"></datalist>
+          </div>
+          <div>
+            <label class="field" for="w">WhatsApp do corretor</label>
+            <input type="tel" id="w" placeholder="(21) 98888-8888" inputmode="tel" required>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <label class="field" for="n">Cliente</label>
+            <input type="text" id="n" placeholder="Ex.: Mariana Souza" required>
+          </div>
+          <div>
+            <label class="field" for="tel">WhatsApp do cliente <span style="color:var(--muted);font-weight:400">(opcional)</span></label>
+            <input type="tel" id="tel" placeholder="(21) 99999-9999" inputmode="tel">
+          </div>
+        </div>
+
+        <label class="field" for="emp">Empreendimento</label>
+        <select id="emp" required></select>
+
+        <div id="box-un" class="hidden">
+          <label class="field" for="un">Unidade <span style="color:var(--muted);font-weight:400">(opcional)</span></label>
+          <select id="un"></select>
+        </div>
+
+        <label class="field" for="l">Local da visita</label>
+        <input type="text" id="l" required>
+        <p class="hint">Preenchido pelo empreendimento. Pode ajustar se o encontro for em outro lugar.</p>
+
+        <div class="grid2">
+          <div>
+            <label class="field" for="d">Data</label>
+            <input type="date" id="d" required>
+          </div>
+          <div>
+            <label class="field" for="h">Horário</label>
+            <input type="time" id="h" required>
+          </div>
+        </div>
+
+        <label class="field" for="coord">Seu nome (coordenador)</label>
+        <input type="text" id="coord" placeholder="Fica salvo neste aparelho">
+
+        <div class="actions">
+          <button class="btn" type="submit">Gerar link e registrar visita</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card fade-in hidden" id="result" style="margin-top:16px">
+      <p class="eyebrow" id="res-eyebrow">Pronto!</p>
+      <h2>Mensagem para o corretor encaminhar</h2>
+      <p class="lead" id="res-info"></p>
+      <div class="out" id="msg"></div>
+      <div class="actions">
+        <a class="btn" id="send" href="#" target="_blank" rel="noopener">Enviar para o corretor no WhatsApp</a>
+        <button class="btn ghost" type="button" id="copy-msg">Copiar mensagem</button>
+        <button class="btn ghost" type="button" id="copy-link">Copiar só o link</button>
+        <a class="link-btn" id="preview" href="#" target="_blank" rel="noopener" style="text-align:center">Ver como o cliente vai ver</a>
+        <button class="link-btn" type="button" id="nova">Nova visita</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>Avanço Realizações · Coordenação de visitas</footer>
+  <div class="toast" id="toast">Copiado!</div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/common.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    const A = window.Avanco;
+    const C = window.CONFIG;
+    const $ = (id) => document.getElementById(id);
+    const PREF = "coord-visitas";
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    let link = "", msg = "";
+
+    // Preferências salvas: corretores já usados e nome do coordenador
+    let pref = {};
+    try { pref = JSON.parse(localStorage.getItem(PREF)) || {}; } catch (e) {}
+    pref.corretores = pref.corretores || [];
+    if (pref.coord) $("coord").value = pref.coord;
+
+    // Listas
+    $("imob").innerHTML = '<option value="" disabled selected>Escolha…</option>' +
+      C.IMOBILIARIAS.map((i) => `<option value="${esc(i.id)}">${esc(i.nome)}${i.sub && i.sub !== "Imobiliária" ? " " + esc(i.sub) : ""}</option>`).join("") +
+      '<option value="autonomo">Corretor autônomo / outra</option>';
+    $("emp").innerHTML = '<option value="" disabled selected>Escolha…</option>' +
+      C.EMPREENDIMENTOS.map((e) => `<option value="${esc(e.id)}">${esc(e.nome)}</option>`).join("");
+
+    function fillCorretores() {
+      const im = $("imob").value;
+      const list = pref.corretores.filter((x) => !im || x.b === im);
+      $("corretores").innerHTML = list.map((x) => `<option value="${esc(x.c)}">`).join("");
+    }
+
+    $("imob").addEventListener("change", () => {
+      $("box-aut").classList.toggle("hidden", $("imob").value !== "autonomo");
+      $("bn").required = $("imob").value === "autonomo";
+      fillCorretores();
+    });
+
+    // Corretor conhecido: completa WhatsApp e imobiliária
+    $("c").addEventListener("change", () => {
+      const k = pref.corretores.find((x) => x.c.toLowerCase() === $("c").value.trim().toLowerCase());
+      if (!k) return;
+      $("w").value = k.w;
+      if (!$("imob").value) { $("imob").value = k.b; $("imob").dispatchEvent(new Event("change")); }
+      if (k.bn) $("bn").value = k.bn;
+    });
+
+    $("emp").addEventListener("change", () => {
+      const e = C.EMPREENDIMENTOS.find((x) => x.id === $("emp").value);
+      $("l").value = e ? e.endereco : "";
+      const un = (e && e.unidades) || [];
+      $("box-un").classList.toggle("hidden", !un.length);
+      $("un").innerHTML = '<option value="">—</option>' + un.map((u) => `<option>${esc(u)}</option>`).join("");
+    });
+
+    // Data padrão: amanhã
+    const t = new Date(); t.setDate(t.getDate() + 1);
+    $("d").value = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+
+    $("gen").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const btn = $("gen").querySelector('button[type="submit"]');
+      const e = C.EMPREENDIMENTOS.find((x) => x.id === $("emp").value) || {};
+      const local = $("l").value.trim();
+      const v = {
+        i: A.novoId(),
+        n: $("n").value.trim(),
+        e: e.nome,
+        u: $("un").value || undefined,
+        d: $("d").value,
+        h: $("h").value,
+        l: local || undefined,
+        c: $("c").value.trim(),
+        w: A.onlyDigits($("w").value),
+        b: $("imob").value,
+        bn: $("imob").value === "autonomo" ? $("bn").value.trim() : undefined
+      };
+      const mk = A.marca(v);
+      // Código compacto da visita: só o código do empreendimento; nome e endereço vêm da configuração.
+      const codigo = A.encodeVisita(Object.assign({}, v, { e: e.id, l: local === e.endereco ? "" : local }));
+
+      // Salva corretor e coordenador para as próximas vezes
+      pref.coord = $("coord").value.trim();
+      pref.corretores = [{ c: v.c, w: v.w, b: v.b, bn: v.bn }]
+        .concat(pref.corretores.filter((x) => x.c.toLowerCase() !== v.c.toLowerCase())).slice(0, 80);
+      try { localStorage.setItem(PREF, JSON.stringify(pref)); } catch (err) {}
+      fillCorretores();
+
+      const base = location.href.replace(/coordenador\.html.*$/, "").replace(/[?#].*$/, "");
+      const linkLongo = window.PREVIEW ? "cliente.html#v=" + codigo : base + "?v=" + codigo;
+
+      // Registra a visita na planilha como "Pendente" e pega o link curto (?id=)
+      let registrada = false;
+      if (C.SCRIPT_URL) {
+        btn.disabled = true; btn.textContent = "Registrando na planilha…";
+        const r = await A.chamarPlanilha({
+          acao: "criar", id: v.i, codigo, coordenador: pref.coord, imobiliaria: mk.nome,
+          corretor: v.c, whatsCorretor: v.w, cliente: v.n, whatsCliente: A.onlyDigits($("tel").value),
+          empreendimento: v.e, unidade: v.u || "", local: v.l || "", data: v.d, hora: v.h, link: base + "?id=" + v.i
+        });
+        btn.disabled = false; btn.textContent = "Gerar link e registrar visita";
+        registrada = !!(r && r.ok);
+      }
+      link = registrada ? base + "?id=" + v.i : linkLongo;
+
+      const quando = A.relativeDay(v.d);
+      const hora = A.fmtTime(v.h);
+      const empTxt = v.e + (v.u ? " · " + v.u : "");
+      msg = `Olá, ${A.firstName(v.n)}! Tudo bem? Aqui é ${A.firstName(v.c)}, da ${mk.nome}. 😊\n\n` +
+            `Passando para confirmar nossa visita ${quando === "hoje" || quando === "amanhã" ? quando : "na " + quando} (${A.shortDate(v.d)}) às ${hora} no *${empTxt}*.\n\n` +
+            `Pode confirmar por aqui, é só um toque:\n${link}`;
+
+      $("res-info").textContent = registrada
+        ? `Visita registrada na planilha como “Pendente”. Mande para ${A.firstName(v.c)} encaminhar ao cliente.`
+        : C.SCRIPT_URL
+          ? `Atenção: não consegui falar com a planilha agora, então gerei o link completo (mais longo) e a visita não foi registrada. Tente de novo em instantes.`
+          : `Atenção: a planilha ainda não está conectada, então esta visita não foi registrada e o link sai mais longo. Mande para ${A.firstName(v.c)} encaminhar ao cliente.`;
+      $("msg").textContent = msg;
+      $("send").href = "https://wa.me/" + A.waNumber(v.w) + "?text=" + encodeURIComponent(msg);
+      $("send").textContent = `Enviar para ${A.firstName(v.c)} no WhatsApp`;
+      $("preview").href = link;
+      if (window.PREVIEW) $("preview").target = "_self";
+      $("result").classList.remove("hidden");
+      $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    $("nova").addEventListener("click", () => {
+      ["n", "tel", "h"].forEach((id) => ($(id).value = ""));
+      $("result").classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      $("n").focus();
+    });
+    $("copy-msg").addEventListener("click", () => copy(msg));
+    $("copy-link").addEventListener("click", () => copy(link));
+
+    function copy(text) {
+      const done = () => { $("toast").classList.add("show"); setTimeout(() => $("toast").classList.remove("show"), 1600); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => fallback(text, done));
+      else fallback(text, done);
+    }
+    function fallback(text, done) {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      ta.remove();
+    }
+  })();
+  </script>
+</body>
+</html>

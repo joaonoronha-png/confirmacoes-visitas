@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1a2632">
+  <meta name="robots" content="noindex">
+  <title>Confirmação de visita</title>
+  <meta property="og:title" content="Confirme sua visita">
+  <meta property="og:description" content="Toque para confirmar sua visita ao empreendimento.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="top imob-top">
+    <div class="parceiro" aria-label="Empreendimento Avanço Realizações">
+      <span>Empreendimento</span>
+      <svg class="logo" viewBox="0 0 194 58" aria-hidden="true"><image href="assets/simbolo.png" x="0" y="0" width="41" height="57"/><text x="194" y="15" text-anchor="end" letter-spacing="0.5" font-family="Montserrat, Poppins, sans-serif" font-weight="600" font-size="5.9" fill="#fff">REALIZAÇÕES IMOBILIÁRIAS</text><text x="56" y="43" textLength="137" lengthAdjust="spacing" font-family="Montserrat, Poppins, sans-serif" font-weight="600" font-size="30" fill="#fff">AVANÇO</text></svg>
+    </div>
+    <span class="brand" id="brand"></span>
+  </header>
+
+  <main>
+    <!-- Passo 1: pergunta -->
+    <section id="step-ask" class="card fade-in hidden" aria-live="polite">
+      <p class="eyebrow">Confirmação de visita</p>
+      <h1 id="ask-title">Olá! Podemos confirmar sua visita?</h1>
+      <p class="lead" id="ask-sub"></p>
+
+      <ul class="details" id="details"></ul>
+
+      <div class="actions">
+        <button class="btn" id="btn-yes" type="button">Sim, estarei lá</button>
+        <button class="btn ghost" id="btn-no" type="button">Não poderei ir</button>
+      </div>
+    </section>
+
+    <!-- Passo 2: motivo -->
+    <section id="step-reason" class="card fade-in hidden">
+      <p class="eyebrow">Que pena!</p>
+      <h2>Pode nos contar o motivo?</h2>
+      <p class="lead">Assim conseguimos te atender melhor.</p>
+
+      <form id="reason-form">
+        <div class="reasons" role="radiogroup" aria-label="Motivo">
+          <label class="reason"><input type="radio" name="motivo" value="Quero remarcar para outro dia/horário" required> Quero remarcar para outro dia/horário</label>
+          <label class="reason"><input type="radio" name="motivo" value="Tive um imprevisto"> Tive um imprevisto</label>
+          <label class="reason"><input type="radio" name="motivo" value="Não tenho mais interesse no momento"> Não tenho mais interesse no momento</label>
+          <label class="reason"><input type="radio" name="motivo" value="Outro motivo"> Outro motivo</label>
+        </div>
+
+        <div id="reschedule" class="hidden">
+          <label class="field" for="nova-data">Qual o melhor dia e horário para você?</label>
+          <input type="text" id="nova-data" placeholder="Ex.: sábado de manhã, ou 12/12 às 15h" maxlength="120">
+        </div>
+
+        <label class="field" for="obs">Quer deixar algum comentário? <span style="color:var(--muted);font-weight:400">(opcional)</span></label>
+        <textarea id="obs" maxlength="500" placeholder="Escreva aqui…"></textarea>
+
+        <div class="actions">
+          <button class="btn" type="submit">Enviar resposta</button>
+          <button class="link-btn" type="button" id="btn-back">Voltar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Resultado -->
+    <section id="step-done" class="card status fade-in hidden" aria-live="polite">
+      <div class="badge" id="done-icon"></div>
+      <h1 id="done-title"></h1>
+      <p class="lead" id="done-text"></p>
+      <div class="actions">
+        <a class="btn" id="btn-wa" href="#" target="_blank" rel="noopener">Avisar o corretor no WhatsApp</a>
+        <a class="btn ghost hidden" id="btn-maps" href="#" target="_blank" rel="noopener">Ver como chegar</a>
+        <button class="link-btn" type="button" id="btn-change">Alterar minha resposta</button>
+      </div>
+    </section>
+
+    <!-- Carregando (link curto) -->
+    <section id="step-loading" class="card status hidden">
+      <p class="lead" style="margin:8px 0">Carregando sua visita…</p>
+    </section>
+
+    <!-- Link inválido -->
+    <section id="step-invalid" class="card status fade-in hidden">
+      <h1>Link inválido</h1>
+      <p class="lead">Não conseguimos ler os dados desta visita. Peça um novo link ao seu corretor.</p>
+    </section>
+  </main>
+
+  <footer id="rodape"></footer>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/common.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    const A = window.Avanco;
+    const $ = (id) => document.getElementById(id);
+
+    const ICONS = {
+      cal: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+      pin: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+      bld: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V5l8-2v18M12 8h8v13"/><path d="M2 21h20"/></svg>',
+      usr: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+      ok: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+      no: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+    };
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    // Dados da visita: ?id=<código curto> (busca na planilha) ou ?v=<dados no próprio link>
+    const params = new URLSearchParams(location.search);
+    const idLink = params.get("id");
+    const rawLink = params.get("v") || (location.hash.startsWith("#v=") ? location.hash.slice(3) : "");
+    if (idLink && !rawLink) {
+      $("step-loading").classList.remove("hidden");
+      A.chamarPlanilha({ acao: "buscar", id: idLink }).then((r) => {
+        $("step-loading").classList.add("hidden");
+        const vv = r && r.ok ? A.decodeVisita(r.codigo) : null;
+        if (vv) vv.i = idLink;
+        iniciar(vv, idLink);
+      });
+    } else {
+      iniciar(A.decodeVisita(rawLink), rawLink);
+    }
+
+    function iniciar(v, raw) {
+    // Marca da imobiliária do corretor
+    const mk = A.marca(v || {});
+    A.aplicarMarca(mk);
+    $("brand").innerHTML = A.marcaHTML(mk);
+    $("brand").setAttribute("aria-label", mk.nome);
+    $("rodape").textContent = `${mk.nome}${mk.id === "autonomo" ? "" : " " + (mk.sub || "")} · Empreendimento Avanço Realizações`;
+
+    if (!v || !v.e || !v.d) { show("step-invalid"); return; }
+
+    const nome = A.firstName(v.n);
+    const quando = A.relativeDay(v.d);
+    const hora = A.fmtTime(v.h);
+    const corretor = A.firstName(v.c);
+    const wa = A.waNumber(v.w);
+    const storeKey = "visita-resp-" + (v.i || raw.slice(0, 60));
+    const mapsLink = v.l ? A.mapsUrl(v.m || v.l) : "";
+    const empTxt = v.e + (v.u ? " · " + v.u : "");
+
+    $("ask-title").textContent = nome ? `Olá, ${nome}! Podemos confirmar sua visita?` : "Olá! Podemos confirmar sua visita?";
+    $("ask-sub").textContent = `Sua visita ao ${empTxt} está marcada para ${quando}${hora ? " às " + hora : ""}.`;
+
+    const rows = [
+      [ICONS.bld, "Empreendimento", esc(empTxt)],
+      [ICONS.cal, "Data e horário", esc(cap(A.longDate(v.d))) + (hora ? " · " + esc(hora) : "")]
+    ];
+    if (v.l) rows.push([ICONS.pin, "Local", `<a href="${esc(mapsLink)}" target="_blank" rel="noopener">${esc(v.l)}</a>`]);
+    if (v.c) rows.push([ICONS.usr, "Seu corretor", esc(v.c) + (mk.id !== "autonomo" ? " · " + esc(mk.nome) : "")]);
+    $("details").innerHTML = rows.map(([ic, k, val]) =>
+      `<li><span class="ic">${ic}</span><span><span class="k">${k}</span><span class="v">${val}</span></span></li>`).join("");
+
+    const prev = safeGet(storeKey);
+    if (prev) renderDone(prev, false); else show("step-ask");
+
+    $("btn-yes").addEventListener("click", () => respond({ ok: true }));
+    $("btn-no").addEventListener("click", () => show("step-reason"));
+    $("btn-back").addEventListener("click", () => show("step-ask"));
+    $("btn-change").addEventListener("click", () => { safeDel(storeKey); show("step-ask"); });
+
+    document.querySelectorAll('input[name="motivo"]').forEach((r) =>
+      r.addEventListener("change", () => {
+        $("reschedule").classList.toggle("hidden", !r.value.startsWith("Quero remarcar") || !r.checked);
+      }));
+
+    $("reason-form").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const motivo = (document.querySelector('input[name="motivo"]:checked') || {}).value || "";
+      respond({
+        ok: false,
+        motivo,
+        nova: motivo.startsWith("Quero remarcar") ? $("nova-data").value.trim() : "",
+        obs: $("obs").value.trim()
+      });
+    });
+
+    function respond(resp) {
+      resp.em = new Date().toISOString();
+      safeSet(storeKey, resp);
+      // Grava na planilha (status da visita)
+      A.enviarPlanilha({
+        acao: "responder",
+        id: v.i || "",
+        status: resp.ok ? "Confirmado" : "Não vai",
+        motivo: resp.motivo || "",
+        novoHorario: resp.nova || "",
+        comentario: resp.obs || "",
+        visita: v
+      });
+      renderDone(resp, true);
+    }
+
+    function message(resp) {
+      const quem = v.n ? v.n.trim() : "cliente";
+      const saud = corretor ? `Olá, ${corretor}! ` : "Olá! ";
+      const visita = `visita ao *${empTxt}* (${A.shortDate(v.d)}${hora ? " às " + hora : ""})`;
+      if (resp.ok) return `${saud}Aqui é ${quem}. ✅ Confirmo minha ${visita}. Até lá!`;
+      let t = `${saud}Aqui é ${quem}. ❌ Não poderei comparecer à ${visita}.\n\n*Motivo:* ${resp.motivo}`;
+      if (resp.nova) t += `\n*Prefiro remarcar para:* ${resp.nova}`;
+      if (resp.obs) t += `\n*Comentário:* ${resp.obs}`;
+      return t;
+    }
+
+    function renderDone(resp, fresh) {
+      const box = $("step-done");
+      box.classList.toggle("ok", resp.ok);
+      box.classList.toggle("no", !resp.ok);
+      $("done-icon").innerHTML = resp.ok ? ICONS.ok : ICONS.no;
+
+      if (resp.ok) {
+        $("done-title").textContent = "Visita confirmada!";
+        $("done-text").textContent = `Obrigado${nome ? ", " + nome : ""}! Te esperamos ${quando}${hora ? " às " + hora : ""} no ${v.e}.`;
+      } else {
+        $("done-title").textContent = "Resposta registrada";
+        $("done-text").textContent = resp.nova
+          ? "Obrigado por avisar! Seu corretor vai entrar em contato para remarcar."
+          : "Obrigado por avisar! Se quiser, seu corretor pode remarcar quando for melhor para você.";
+      }
+
+      const btnWa = $("btn-wa");
+      if (wa) {
+        const url = "https://wa.me/" + wa + "?text=" + encodeURIComponent(message(resp));
+        btnWa.href = url;
+        btnWa.classList.remove("hidden");
+        btnWa.textContent = fresh ? `Avisar ${corretor || "o corretor"} no WhatsApp` : `Reenviar para ${corretor || "o corretor"} no WhatsApp`;
+        if (fresh) window.open(url, "_blank", "noopener");
+      } else {
+        btnWa.classList.add("hidden");
+      }
+
+      const btnMaps = $("btn-maps");
+      if (resp.ok && mapsLink) { btnMaps.href = mapsLink; btnMaps.classList.remove("hidden"); }
+      else btnMaps.classList.add("hidden");
+
+      show("step-done");
+    }
+
+    function show(id) {
+      ["step-ask", "step-reason", "step-done", "step-invalid"].forEach((s) => $(s).classList.toggle("hidden", s !== id));
+      window.scrollTo({ top: 0 });
+    }
+    function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+    function safeGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+    function safeSet(k, val) { try { localStorage.setItem(k, JSON.stringify(val)); } catch (e) {} }
+    function safeDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+    }
+  })();
+  </script>
+</body>
+</html>
