@@ -9,7 +9,7 @@ Sistema simples para confirmar visitas de clientes (leads) aos empreendimentos d
    - Sai uma mensagem pronta, que o coordenador manda para o corretor pelo WhatsApp.
 2. **Corretor** encaminha a mensagem ao cliente.
 3. **Cliente** abre o link e vê a página com a marca da imobiliária do corretor (Lopes, Sawala, Somma, Patrimóvel, ou o nome do autônomo), com o selo da Avanço no canto. Toca em **Sim** ou **Não** (com motivo e sugestão de novo horário).
-   - A linha da planilha muda para **Confirmado** ou **Não vai**, com motivo e hora da resposta.
+   - A linha da planilha muda para **Confirmado** ou **Negado**, com o motivo.
    - O WhatsApp do cliente abre com a resposta pronta, endereçada ao corretor.
 
 ## Arquivos
