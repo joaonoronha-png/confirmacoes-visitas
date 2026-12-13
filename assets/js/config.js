@@ -5,10 +5,10 @@
 window.ARGENTO = {
   // WhatsApp só com números: 55 + DDD + número
   whatsapp: "5521999732284",
-  whatsappLabel: "(21) 99973-2284",
+  whatsappLabel: "+55 21 99973-2284",
 
   phone: "+5521999732284",
-  phoneLabel: "(21) 99973-2284",
+  phoneLabel: "+55 21 99973-2284",
 
   // Pessoa de contato comercial (aparece no contato, no rodapé e no menu do celular)
   contactName: "Bibiana Lemos Mendes Vassallo",

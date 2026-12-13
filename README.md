@@ -24,5 +24,5 @@ O site não tem pedido de orçamento nem assistente virtual: o contato é sempre
 | Textos do raio-X | `assets/js/data.js` → `XRAY` |
 | Fotos | `assets/img/obras/` |
 
-> Contato comercial: Bibiana Lemos Mendes Vassallo (Gestora Comercial) · WhatsApp/telefone (21) 99973-2284.
+> Contato comercial: Bibiana Lemos Mendes Vassallo (Gestora Comercial) · WhatsApp/telefone +55 21 99973-2284.
 > ⚠️ Ainda provisórios em `config.js`: **e-mail**, **endereço da sede** (e coordenadas do mapa) e **horário**.

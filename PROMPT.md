@@ -32,7 +32,7 @@ Crie um site institucional de uma página para a **Argento Escoramentos**, empre
 9. **04 — Processo:** "Seis etapas. Zero improviso." Linha do tempo vertical cuja linha amarela se preenche com a rolagem: conversa e levantamento → projeto de escoramento → proposta clara → entrega programada → montagem e acompanhamento → desforma e retirada. Abaixo, quatro pilares: Segurança normativa (NBR 15696, NR-18, NR-35), Ritmo da obra, Engenharia de verdade e Gente que atende.
 10. **05 — Dúvidas:** faixa clara só com "Ficou com **alguma dúvida?**", a frase "Fale com a gente pelo WhatsApp." e um botão verde **"Chamar no WhatsApp →"**, que abre a conversa com a mensagem "Olá, Bibiana! Vim pelo site da Argento Escoramentos e tenho uma dúvida."
 11. **06 — Contato + mapa interativo:**
-    - Cartão em destaque da **Bibiana Lemos Mendes Vassallo — Gestora Comercial — (21) 99973-2284**, com botões WhatsApp e Ligar. Cartões de e-mail e endereço com horário.
+    - Cartão em destaque da **Bibiana Lemos Mendes Vassallo — Gestora Comercial — +55 21 99973-2284**, com botões WhatsApp e Ligar. Cartões de e-mail e endereço com horário.
     - **Mapa Leaflet somente em satélite** (Esri World Imagery + rótulos World_Boundaries_and_Places + ruas World_Transportation a partir do zoom 12), zoom até 18. Filtros Sede, Obras e Ver tudo.
     - Marcadores hexagonais amarelos: a sede com o logo, cada obra com a sigla do estado e o Barra D'Or com ★.
     - Balões com foto, nome e os botões "Ver galeria", **"Ver de perto"** (voa até o local no zoom 17) e **"Como chegar"**. Obras sem endereço público confirmado são marcadas `aprox: true` em `data.js`: o pino fica no centro da cidade, o balão mostra "Localização aproximada (cidade)" e só tem "Ver galeria".
@@ -45,7 +45,7 @@ Crie um site institucional de uma página para a **Argento Escoramentos**, empre
 - **"Como chegar"** (balões do mapa e botão amarelo no canto do mapa): abre uma janela com o nome do local e 4 opções, **Uber, Mapas do iPhone, Waze e Google Maps**, cada uma com a rota até aquele local. No celular a janela sobe de baixo da tela.
 
 ### Dados (editáveis em `assets/js/config.js`)
-- WhatsApp e telefone: **(21) 99973-2284** (`5521999732284`).
+- WhatsApp e telefone: **+55 21 99973-2284** (links `wa.me/5521999732284` e `tel:+5521999732284`). O número aparece escrito sempre neste formato: "+55 21 99973-2284".
 - Contato: **Bibiana Lemos Mendes Vassallo**, **Gestora Comercial**.
 - Pendentes (provisórios): **e-mail** (`contato@argentoescoramentos.com.br`), **endereço da sede** e coordenadas do pino (hoje no centro do Rio), **horário** (Seg. a sex., 8h às 18h · Sáb., 8h às 12h).
 - Hospital Barra D'Or (unidade nova, ao lado do Via Parque): coordenadas `-22.98446, -43.36282`.
