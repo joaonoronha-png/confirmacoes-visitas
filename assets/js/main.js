@@ -22,22 +22,36 @@
   bindContacts();
   $("#year").textContent = new Date().getFullYear();
 
+  /* ---------- bolinha "aberto agora" ---------- */
+  const statusEl = $("[data-open-status]");
+  if (statusEl && typeof window.argentoOpenStatus === "function") {
+    const statusText = $("[data-open-text]", statusEl);
+    const paintStatus = () => {
+      const s = window.argentoOpenStatus();
+      statusEl.hidden = false;
+      statusEl.classList.toggle("is-open", s.open);
+      statusText.textContent = `${s.label} · ${s.detail}`;
+    };
+    paintStatus();
+    setInterval(paintStatus, 60000);
+  }
+
   /* =========================================================
      INTRO
      ========================================================= */
   const intro = $("#intro");
   const brand = $(".intro__brand");
-  brand.innerHTML = [...brand.textContent].map((c, i) => `<span class="ch" style="animation-delay:${1.95 + i * 0.06}s">${c}</span>`).join("");
+  brand.innerHTML = [...brand.textContent].map((c, i) => `<span class="ch" style="animation-delay:${0.5 + i * 0.035}s">${c}</span>`).join("");
 
   let introDone = false;
   const count = $(".intro__count");
-  const DURATION = reduced ? 600 : 3900;
+  const DURATION = reduced ? 400 : 1500;
   const t0 = performance.now();
   (function tick(now) {
     if (introDone) return;
     const p = Math.min(1, (now - t0) / DURATION);
     count.textContent = Math.round(p * p * (3 - 2 * p) * 100);
-    if (p < 1) requestAnimationFrame(tick); else setTimeout(endIntro, 350);
+    if (p < 1) requestAnimationFrame(tick); else setTimeout(endIntro, 180);
   })(t0);
 
   function endIntro(fast) {
@@ -50,8 +64,8 @@
       document.body.classList.add("is-ready");
       intro.setAttribute("aria-hidden", "true");
       startCounters();
-    }, fast ? 450 : 900);
-    setTimeout(() => intro.classList.add("is-done"), fast ? 1600 : 2100);
+    }, fast ? 260 : 420);
+    setTimeout(() => intro.classList.add("is-done"), fast ? 900 : 1150);
   }
   $("#introSkip").addEventListener("click", () => endIntro(true));
   addEventListener("keydown", (e) => { if (!introDone && (e.key === "Escape" || e.key === "Enter")) endIntro(true); });
@@ -77,7 +91,7 @@
     const y = scrollY;
     const max = document.documentElement.scrollHeight - innerHeight;
     bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
-    const s = y > 40;
+    const s = y > 8;
     if (s !== solid) { solid = s; nav.classList.toggle("is-solid", s); }
     stepsProgress();
   }
@@ -110,8 +124,8 @@
      ========================================================= */
   const rev = new IntersectionObserver((entries) => {
     entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("is-in"); rev.unobserve(en.target); } });
-  }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
-  $$(".reveal").forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 70}ms`; rev.observe(el); });
+  }, { threshold: 0, rootMargin: "0px 0px 15% 0px" });
+  $$(".reveal").forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 45}ms`; rev.observe(el); });
 
   function startCounters() {
     $$("[data-count]").forEach((el) => {
@@ -173,7 +187,8 @@
     $("#xrayClose").focus({ preventScroll: true });
   }
   function closeXray() { xModal.hidden = true; document.body.style.overflow = ""; xLastFocus && xLastFocus.focus && xLastFocus.focus({ preventScroll: true }); }
-  document.addEventListener("click", (e) => { if (e.target.closest("[data-open-xray]")) { e.preventDefault(); openXray(); } });
+  window.argentoOpenXray = openXray;
+  document.addEventListener("click", (e) => { if (e.target.closest('[data-open-xray], a[href="#raio-x"]')) { e.preventDefault(); openXray(); } });
   $("#xrayClose").addEventListener("click", closeXray);
   xModal.addEventListener("click", (e) => { if (e.target === xModal) closeXray(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && !xModal.hidden) closeXray(); });
@@ -207,7 +222,7 @@
   if (D && D.fotos.length) window.OBRAS.push({ ...D, hideInGrid: true });
   works.innerHTML = window.OBRAS.map((o, i) => o.hideInGrid ? "" : `
     <button class="work ${o.size ? "work--" + o.size : ""} reveal" data-uf="${o.uf}" data-i="${i}" aria-label="Abrir galeria: ${o.nome}">
-      <img src="${o.fotos[0]}" alt="${o.nome} — ${o.cidade}/${o.uf}" loading="lazy">
+      <img src="${o.fotos[0]}" alt="${o.nome} — ${o.cidade}/${o.uf}">
       <span class="work__uf">${o.uf}</span>
       <span class="work__count">${o.fotos.length} foto${o.fotos.length > 1 ? "s" : ""}</span>
       <span class="work__body">
@@ -268,7 +283,7 @@
     new IntersectionObserver((en, o) => { if (en[0].isIntersecting) { feat.classList.add("is-drawn"); o.disconnect(); } }, { threshold: 0.3 }).observe(feat);
     if (D.fotos.length) {
       const box = $("#featPhotos");
-      box.innerHTML = D.fotos.slice(0, 3).map((f, k) => `<button type="button" data-k="${k}" aria-label="Abrir foto ${k + 1} de ${D.nome}"><img src="${f}" alt="${D.nome} — foto ${k + 1}" loading="lazy"></button>`).join("");
+      box.innerHTML = D.fotos.slice(0, 3).map((f, k) => `<button type="button" data-k="${k}" aria-label="Abrir foto ${k + 1} de ${D.nome}"><img src="${f}" alt="${D.nome} — foto ${k + 1}"></button>`).join("");
       box.hidden = false; $(".feat__aerial", feat).hidden = true;
       $$("button", box).forEach((b) => b.addEventListener("click", () => openLB(window.OBRAS.findIndex((o) => o.id === D.id), +b.dataset.k)));
     }
@@ -356,6 +371,10 @@
       obras.addLayer(dm);
       window.argentoFocusDestaque = () => { if (!map.hasLayer(obras)) { obras.addTo(map); $('[data-layer="obras"]').classList.add("is-on"); } map.flyTo(D.coords, Math.min(13, map.getMaxZoom()), { duration: 1.2 }); setTimeout(() => dm.openPopup(), 1300); };
     }
+    window.argentoFocusSede = () => {
+      if (!map.hasLayer(sede)) { sede.addTo(map); $('[data-layer="sede"]').classList.add("is-on"); }
+      map.flyTo(C.hq, 15, { duration: 1.3 }); setTimeout(() => hqMarker.openPopup(), 1400);
+    };
     sede.addTo(map); obras.addTo(map);
     const layers = { sede, obras };
     map.on("popupopen", (e) => {
