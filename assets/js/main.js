@@ -168,7 +168,6 @@
     xLastFocus = document.activeElement;
     xray.classList.remove("is-built", "has-focus");
     xModal.hidden = false; document.body.style.overflow = "hidden";
-    if (window.argentoBot) window.argentoBot.close();
     showPart(0, false);
     requestAnimationFrame(() => requestAnimationFrame(() => xray.classList.add("is-built")));
     $("#xrayClose").focus({ preventScroll: true });
@@ -295,9 +294,6 @@
   }
   placeLine(); addEventListener("resize", placeLine);
 
-  const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  window.argentoNorm = norm;
-
   /* =========================================================
      MAPA (Leaflet, carregado sob demanda)
      ========================================================= */
@@ -360,10 +356,6 @@
       obras.addLayer(dm);
       window.argentoFocusDestaque = () => { if (!map.hasLayer(obras)) { obras.addTo(map); $('[data-layer="obras"]').classList.add("is-on"); } map.flyTo(D.coords, Math.min(13, map.getMaxZoom()), { duration: 1.2 }); setTimeout(() => dm.openPopup(), 1300); };
     }
-    window.argentoFocusSede = () => {
-      if (!map.hasLayer(sede)) { sede.addTo(map); $('[data-layer="sede"]').classList.add("is-on"); }
-      map.flyTo(C.hq, 15, { duration: 1.3 }); setTimeout(() => hqMarker.openPopup(), 1400);
-    };
     sede.addTo(map); obras.addTo(map);
     const layers = { sede, obras };
     map.on("popupopen", (e) => {
@@ -416,12 +408,6 @@
   addEventListener("keydown", (e) => { if (e.key === "Escape" && !routeSheet.hidden) closeRoutes(); });
   $("#routeBtn").addEventListener("click", (e) => { e.preventDefault(); openRoutes("Argento Escoramentos", C.hq, C.address); });
 
-  /* ---------- botão redondo de mapa: leva até a sede ---------- */
-  $("#mapFab").addEventListener("click", () => {
-    $("#map").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
-    initMap();
-    setTimeout(() => window.argentoFocusSede && window.argentoFocusSede(), 900);
-  });
   new IntersectionObserver((en, o) => { if (en[0].isIntersecting) { initMap(); o.disconnect(); } }, { rootMargin: "300px" }).observe($("#map"));
 
   onScroll();

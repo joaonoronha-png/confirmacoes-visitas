@@ -8,7 +8,7 @@ Use este prompt para recriar, continuar ou ajustar o site em outra ferramenta (C
 
 Crie um site institucional de uma página para a **Argento Escoramentos**, empresa do Rio de Janeiro especializada em **escoramento metálico para estruturas de concreto**: escoras reguláveis, torres de escoramento, vigas, forcados, projeto de escoramento, entrega, apoio à montagem e retirada. Atende edifícios, obras públicas, indústria e infraestrutura (viadutos, pontes e recuperação estrutural). Todo o texto é em **português do Brasil**.
 
-**Tecnologia:** HTML + CSS + JavaScript puro, sem framework e sem etapa de build. Arquivos: `index.html`, `assets/css/style.css`, `assets/js/config.js` (dados de contato), `assets/js/data.js` (obras, perguntas do bot), `assets/js/main.js` (interações), `assets/js/bot.js` (assistente). Única biblioteca externa: **Leaflet 1.9.4** (unpkg). Fontes do Google: **Archivo** (eixo de largura `wdth`, usado nos títulos condensados) e **JetBrains Mono** (rótulos técnicos). Deve funcionar abrindo o `index.html` direto e no GitHub Pages.
+**Tecnologia:** HTML + CSS + JavaScript puro, sem framework e sem etapa de build. Arquivos: `index.html`, `assets/css/style.css`, `assets/js/config.js` (dados de contato), `assets/js/data.js` (obras e textos do raio-X) e `assets/js/main.js` (interações). Única biblioteca externa: **Leaflet 1.9.4** (unpkg). Fontes do Google: **Archivo** (eixo de largura `wdth`, usado nos títulos condensados) e **JetBrains Mono** (rótulos técnicos). Deve funcionar abrindo o `index.html` direto e no GitHub Pages.
 
 ### Identidade visual
 - **Logo:** hexágono amarelo com o ícone de um **forcado** (cabeçal em "U" de escora) em traço azul-petróleo, e ao lado "ARGENTO" com uma barra e "escoramentos" embaixo. Está em SVG em `assets/img/logo.svg` e `logo-full.svg`.
@@ -30,7 +30,7 @@ Crie um site institucional de uma página para a **Argento Escoramentos**, empre
    - Galeria em mosaico com **filtro por estado** (Todas, RJ, MG, MT, DF). Cada obra abre um **lightbox** com setas, teclado, deslizar no celular e miniaturas.
    - Obras: FAETEC (RJ), Tribunal de Justiça (MG), Residencial Epic Tower (Sorriso/MT), Escola Técnica Paranoá (DF), SESC Rio das Ostras (RJ), SESC Itaperuna (RJ), Recuperação Estrutural de Viaduto (RJ), Escola Saquarema (RJ) e Centro de Convenções (RJ).
 9. **04 — Processo:** "Seis etapas. Zero improviso." Linha do tempo vertical cuja linha amarela se preenche com a rolagem: conversa e levantamento → projeto de escoramento → proposta clara → entrega programada → montagem e acompanhamento → desforma e retirada. Abaixo, quatro pilares: Segurança normativa (NBR 15696, NR-18, NR-35), Ritmo da obra, Engenharia de verdade e Gente que atende.
-10. **05 — Dúvidas:** faixa clara só com "Ficou com **alguma dúvida?**", a frase "Nosso atendente virtual responde na hora, a qualquer momento." e um botão **"Falar com o nosso atendente virtual →"** que abre o assistente.
+10. **05 — Dúvidas:** faixa clara só com "Ficou com **alguma dúvida?**", a frase "Fale com a gente pelo WhatsApp." e um botão verde **"Chamar no WhatsApp →"**, que abre a conversa com a mensagem "Olá, Bibiana! Vim pelo site da Argento Escoramentos e tenho uma dúvida."
 11. **06 — Contato + mapa interativo:**
     - Cartão em destaque da **Bibiana Lemos Mendes Vassallo — Gestora Comercial — (21) 99973-2284**, com botões WhatsApp e Ligar. Cartões de e-mail e endereço com horário.
     - **Mapa Leaflet somente em satélite** (Esri World Imagery + rótulos World_Boundaries_and_Places + ruas World_Transportation a partir do zoom 12), zoom até 18. Filtros Sede, Obras e Ver tudo.
@@ -41,16 +41,8 @@ Crie um site institucional de uma página para a **Argento Escoramentos**, empre
 12. **Rodapé** com logo, links, contato da gestora, WhatsApp e endereço.
 
 ### Elementos fixos na tela
-- **Três botões redondos** empilhados no canto inferior direito:
-  1. **Mapa** (azul-petróleo): rola até o mapa, aproxima na **sede** e abre o balão dela.
-  2. **WhatsApp** (verde): abre a conversa com "Olá, Bibiana! Vim pelo site da Argento Escoramentos e gostaria de mais informações."
-  3. **Assistente** (amarelo): abre o chatbot e vira "X" quando aberto. Com o bot aberto, os botões de mapa e WhatsApp somem. Os três também somem com o menu do celular aberto.
-- **"Como chegar"** (balões do mapa e botão do mapa): abre uma janela com o nome do local e 4 opções, **Uber, Mapas do iPhone, Waze e Google Maps**, cada uma com a rota até aquele local. No celular a janela sobe de baixo da tela.
-- **Assistente virtual (chatbot) "Assistente Argento"**, que funciona 100% no navegador, sem API:
-  - Base de ~35 assuntos em `data.js`: o que é escoramento, diferença para fôrma e andaime, metálico × madeira, equipamentos, torres, capacidade de carga, espaçamento, laje nervurada, viadutos e recuperação, projeto e ART, normas (NBR 15696, NR-18, NR-35, NBR 6118), segurança, inspeção, desforma, reescoramento, preço/proposta, o que enviar, aluguel, prazo de locação, frete, montagem, documentos, pagamento, devolução, avarias, obras públicas, urgência, visita técnica, sustentabilidade, chuva, regiões, obras, Hospital Barra D'Or, endereço, contato, horário, trabalhe conosco e referências de clientes, além de saudações e agradecimentos.
-  - Entende texto sem acento, abreviações ("vcs", "pra") e apóstrofos ("Barra D'Or"). A pontuação usa palavras-chave e frases, com radical para plurais e conjugações.
-  - Sugere próximos assuntos em botões. Perguntas de preço ("quanto custa?") são respondidas explicando que cada obra recebe uma proposta sob medida e encaminhando para a Bibiana pelo WhatsApp.
-  - Quando não entende, oferece sugestões e o WhatsApp. Guarda a conversa na sessão e mostra um balão de boas-vindas uma vez por sessão.
+- **Um único botão redondo flutuante**, no canto inferior direito: **WhatsApp** (verde). Abre a conversa com "Olá, Bibiana! Vim pelo site da Argento Escoramentos e gostaria de mais informações." Ele some enquanto o menu do celular está aberto. **Não há botão flutuante de mapa nem de assistente.**
+- **"Como chegar"** (balões do mapa e botão amarelo no canto do mapa): abre uma janela com o nome do local e 4 opções, **Uber, Mapas do iPhone, Waze e Google Maps**, cada uma com a rota até aquele local. No celular a janela sobe de baixo da tela.
 
 ### Dados (editáveis em `assets/js/config.js`)
 - WhatsApp e telefone: **(21) 99973-2284** (`5521999732284`).
@@ -59,14 +51,15 @@ Crie um site institucional de uma página para a **Argento Escoramentos**, empre
 - Hospital Barra D'Or (unidade nova, ao lado do Via Parque): coordenadas `-22.98446, -43.36282`.
 
 ### Regras de conteúdo
-- **O site não tem nada de "solicitar orçamento"**: nenhum botão, seção, formulário ou simulador de orçamento (a Argento não trabalha assim). O contato comercial é sempre pelo WhatsApp da gestora.
+- **O site não tem nada de "solicitar orçamento"**: nenhum botão, seção, formulário ou simulador de orçamento (a Argento não trabalha assim).
+- **O site não tem assistente virtual / chatbot / IA**: nenhum botão "Fale com a assistente". Dúvidas e contato comercial são sempre pelo **WhatsApp** da gestora.
 - Não inventar números da empresa (anos, obras, clientes). Não usar fotos de terceiros sem licença.
 - A seção de avaliações foi removida. Se voltar, usar só depoimentos reais de clientes, com autorização; nunca textos inventados.
 
 ---
 
 ## Pendências antes de publicar
-1. Endereço real da sede (atualiza contato, rodapé, bot, pino do mapa, botão redondo de mapa e "Como chegar").
+1. Endereço real da sede (atualiza contato, rodapé, pino do mapa e "Como chegar").
 2. E-mail real e horário de atendimento.
 3. Endereços das obras sem localização confirmada (FAETEC, TJ-MG, Epic Tower, SESC Rio das Ostras, SESC Itaperuna, viaduto, escola de Saquarema e centro de convenções), para tirar o "aproximada" dos pinos.
 4. Fotos reais do Hospital Barra D'Or (de preferência a fachada e o escoramento durante a obra), para trocar a vista aérea.

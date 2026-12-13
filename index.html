@@ -313,9 +313,9 @@
         <div>
           <p class="kicker">05 — Dúvidas</p>
           <h2 class="reveal">Ficou com <em>alguma dúvida?</em></h2>
-          <p class="cta-band__sub">Nosso atendente virtual responde na hora, a qualquer momento.</p>
+          <p class="cta-band__sub">Fale com a gente pelo WhatsApp.</p>
         </div>
-        <button type="button" class="btn btn--teal btn--lg magnetic" data-open-bot>Falar com o nosso atendente virtual <span aria-hidden="true">→</span></button>
+        <a class="btn btn--wa btn--lg magnetic" data-wa data-wa-text="Olá, Bibiana! Vim pelo site da Argento Escoramentos e tenho uma dúvida." href="#">Chamar no WhatsApp <span aria-hidden="true">→</span></a>
       </div>
     </section>
 
@@ -504,47 +504,16 @@
     <div class="lightbox__thumbs" id="lbThumbs"></div>
   </div>
 
-  <!-- ================= CHATBOT ================= -->
-  <div class="bot" id="bot">
-    <div class="bot__hint" id="botHint" hidden>
-      <button type="button" class="bot__hint-x" aria-label="Fechar aviso">×</button>
-      Olá! 👋 Tem alguma dúvida sobre escoramento? Eu respondo na hora.
-    </div>
-    <section class="bot__panel" id="botPanel" aria-label="Assistente virtual Argento" hidden>
-      <header class="bot__head">
-        <img src="assets/img/logo.svg" alt="" width="36" height="36">
-        <div><b>Assistente Argento</b><small><i></i> online · responde na hora</small></div>
-        <button type="button" class="bot__reset" id="botReset" title="Recomeçar conversa" aria-label="Recomeçar conversa">↺</button>
-        <button type="button" class="bot__close" id="botClose" aria-label="Fechar assistente">×</button>
-      </header>
-      <div class="bot__msgs" id="botMsgs" aria-live="polite"></div>
-      <div class="bot__chips" id="botChips"></div>
-      <form class="bot__form" id="botForm" autocomplete="off">
-        <input id="botInput" type="text" placeholder="Digite sua pergunta…" aria-label="Sua pergunta" maxlength="300">
-        <button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-6z"/></svg></button>
-      </form>
-    </section>
-    <div class="fabs">
-      <div class="fab-wrap fab-wrap--map">
-        <button class="fab fab--map" id="mapFab" type="button" aria-label="Ver a sede da Argento no mapa">
-          <svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>
-        </button>
-      </div>
-      <a class="fab fab--wa" data-wa href="#" aria-label="Conversar no WhatsApp">
-        <svg viewBox="0 0 24 24"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.28-.2-.57-.35zM12.05 21.8h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 01-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88a9.83 9.83 0 019.88 9.89c0 5.45-4.44 9.88-9.88 9.88zm8.41-18.3A11.82 11.82 0 0012.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 005.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.16-3.48-8.41z"/></svg>
-      </a>
-      <button class="fab fab--bot" id="botFab" type="button" aria-label="Abrir assistente virtual" aria-expanded="false">
-        <svg class="ico-open" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><circle cx="9" cy="10.5" r="1"/><circle cx="12" cy="10.5" r="1"/><circle cx="15" cy="10.5" r="1"/></svg>
-        <svg class="ico-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        <i class="fab__dot" aria-hidden="true"></i>
-      </button>
-    </div>
+  <!-- ================= WHATSAPP FLUTUANTE ================= -->
+  <div class="floaters">
+    <a class="fab fab--wa" data-wa href="#" aria-label="Conversar no WhatsApp">
+      <svg viewBox="0 0 24 24"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.28-.2-.57-.35zM12.05 21.8h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 01-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88a9.83 9.83 0 019.88 9.89c0 5.45-4.44 9.88-9.88 9.88zm8.41-18.3A11.82 11.82 0 0012.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 005.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.16-3.48-8.41z"/></svg>
+    </a>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/data.js"></script>
   <script src="assets/js/main.js"></script>
-  <script src="assets/js/bot.js"></script>
 </body>
 </html>
