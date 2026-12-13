@@ -103,7 +103,7 @@
     document.body.classList.toggle("menu-open", o);
   }
   burger.addEventListener("click", () => toggleDrawer());
-  $$("#drawer a, #drawer [data-open-quote]").forEach((a) => a.addEventListener("click", () => toggleDrawer(false)));
+  $$("#drawer a").forEach((a) => a.addEventListener("click", () => toggleDrawer(false)));
 
   /* =========================================================
      REVEAL + COUNTERS
@@ -294,97 +294,6 @@
     line.style.setProperty("--p", p.toFixed(3));
   }
   placeLine(); addEventListener("resize", placeLine);
-
-  /* =========================================================
-     TELA DE ORÇAMENTO
-     ========================================================= */
-  const qModal = $("#quoteModal");
-  let qLastFocus = null;
-  function openQuote() {
-    qLastFocus = document.activeElement;
-    qModal.hidden = false; document.body.style.overflow = "hidden";
-    if (window.argentoBot) window.argentoBot.close();
-    setTimeout(() => $(".opt", qModal).focus({ preventScroll: true }), 60);
-  }
-  function closeQuote() { qModal.hidden = true; document.body.style.overflow = ""; qLastFocus && qLastFocus.focus && qLastFocus.focus({ preventScroll: true }); }
-  window.argentoOpenQuote = openQuote;
-  document.addEventListener("click", (e) => {
-    const t = e.target.closest('[data-open-quote], a[href="#orcamento"]');
-    if (!t) return;
-    e.preventDefault(); openQuote();
-  });
-  $("#quoteClose").addEventListener("click", closeQuote);
-  qModal.addEventListener("click", (e) => { if (e.target === qModal) closeQuote(); });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && !qModal.hidden) closeQuote(); });
-
-  /* =========================================================
-     SIMULADOR DE ORÇAMENTO
-     ========================================================= */
-  const form = $("#quoteForm");
-  $$(".opts", form).forEach((g) => {
-    const multi = g.classList.contains("opts--multi");
-    $$(".opt", g).forEach((b) => b.addEventListener("click", () => {
-      if (multi) b.classList.toggle("is-on");
-      else $$(".opt", g).forEach((x) => x.classList.toggle("is-on", x === b));
-      b.setAttribute("aria-pressed", b.classList.contains("is-on"));
-    }));
-  });
-  const area = $("#area"), alt = $("#altura");
-  const fmt = (n) => n.toLocaleString("pt-BR");
-  function fill(r) { r.style.setProperty("--fill", `${((r.value - r.min) / (r.max - r.min)) * 100}%`); }
-  function estimate() {
-    const A = +area.value, h = +alt.value;
-    $("#areaOut").textContent = `${fmt(A)} m²`;
-    $("#hOut").textContent = `${h.toFixed(1).replace(".", ",")} m`;
-    fill(area); fill(alt);
-    let lo, hi, unit;
-    if (h > 4.5) { lo = Math.ceil(A / 4); hi = Math.ceil(A / 2.25); unit = "módulos de torre de escoramento (aprox.)"; }
-    else { lo = Math.ceil(A / 1.8); hi = Math.ceil(A / 1.0); unit = "escoras metálicas (aprox.)"; }
-    $("#estNum").textContent = `${fmt(lo)} – ${fmt(hi)}`;
-    $("#estUnit").textContent = unit;
-    return { A, h, lo, hi, unit };
-  }
-  [area, alt].forEach((r) => r.addEventListener("input", estimate));
-  estimate();
-
-  function buildMsg() {
-    const val = (n) => $$(`.opts[data-name="${n}"] .opt.is-on`, form).map((b) => b.dataset.v).join(", ") || "não informado";
-    const e = estimate();
-    return [
-      "Olá, Argento! Gostaria de um orçamento de escoramento.",
-      "",
-      `• Nome: ${$("#nome").value.trim()}`,
-      $("#empresa").value.trim() ? `• Empresa: ${$("#empresa").value.trim()}` : null,
-      `• Tipo de obra: ${val("tipo")}`,
-      `• Elementos: ${val("elemento")}`,
-      `• Área por concretagem: ${fmt(e.A)} m²`,
-      `• Pé-direito: ${e.h.toFixed(1).replace(".", ",")} m`,
-      `• Local: ${$("#cidade").value.trim() || "não informado"}`,
-      `• Início: ${$("#inicio").value}`,
-      `• Projeto estrutural: ${$("#temProjeto").checked ? "sim, posso enviar" : "ainda não"}`,
-      "",
-      `(Estimativa do site: ${fmt(e.lo)}–${fmt(e.hi)} ${e.unit})`,
-    ].filter((l) => l !== null).join("\n");
-  }
-  function validate() {
-    const f = $("#nome").closest(".field");
-    const ok = $("#nome").value.trim().length >= 2;
-    f.classList.toggle("is-error", !ok);
-    $("#formMsg").textContent = ok ? "" : "Informe seu nome para continuarmos.";
-    if (!ok) $("#nome").focus();
-    return ok;
-  }
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (!validate()) return;
-    const url = waLink(buildMsg());
-    window.open(url, "_blank", "noopener");
-    $("#formMsg").innerHTML = `Pedido pronto! Se o WhatsApp não abriu, <a href="${url}" target="_blank" rel="noopener">toque aqui para enviar</a>.`;
-  });
-  $("#quoteMail").addEventListener("click", () => {
-    if (!validate()) return;
-    location.href = `mailto:${C.email}?subject=${encodeURIComponent("Orçamento de escoramento — site")}&body=${encodeURIComponent(buildMsg())}`;
-  });
 
   const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   window.argentoNorm = norm;

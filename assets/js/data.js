@@ -155,7 +155,7 @@ window.KB = [
     go: ["projeto", "espacamento"] },
   { id: "espacamento", q: "Qual o espaçamento entre escoras?",
     k: ["espacamento", "distancia entre", "quantas escoras", "quantidade de escoras", "por metro", "m2", "metro quadrado", "malha", "quantas pecas", "calcular"],
-    a: "Não existe um número único: o espaçamento depende da <b>espessura da laje, tipo de fôrma, vigas usadas e altura</b>. Como referência de ordem de grandeza, malhas de lajes convencionais ficam muitas vezes na faixa de ~1,0 a 1,5 m. Use nosso <a href='#orcamento' data-close>simulador</a> para uma estimativa e peça o projeto para o número exato.",
+    a: "Não existe um número único: o espaçamento depende da <b>espessura da laje, tipo de fôrma, vigas usadas e altura</b>. Como referência de ordem de grandeza, malhas de lajes convencionais ficam muitas vezes na faixa de ~1,0 a 1,5 m. O número exato sai do projeto de escoramento.",
     go: ["projeto", "orcamento"] },
   { id: "nervurada", q: "Vocês escoram laje nervurada?",
     k: ["nervurada", "cubeta", "cubetas", "caixao perdido", "trelicada", "trelica", "laje pre", "pre moldada", "pre-moldada", "protendida", "steel deck", "maciça", "macica"],
@@ -193,11 +193,11 @@ window.KB = [
     go: ["desforma", "orcamento"] },
 
   // ---------- Comercial ----------
-  { id: "orcamento", q: "Como peço um orçamento?", faq: true,
+  { id: "orcamento", q: "Quanto custa a locação?", faq: true,
     k: ["orcamento", "orçamento", "cotacao", "cotar", "proposta", "quanto custa", "preco", "valor", "custo", "tabela", "barato", "caro"],
-    a: "É rápido! Me diga algumas informações e eu já monto a mensagem para a nossa equipe — ou use o <a href='#orcamento' data-close>simulador da página</a>. O valor depende da quantidade de peças, do prazo de locação e da logística, por isso não trabalhamos com tabela fixa.",
-    action: "quote", go: ["enviar_projeto", "prazo_locacao"] },
-  { id: "enviar_projeto", q: "O que preciso enviar para o orçamento?", faq: true,
+    a: () => `Cada obra recebe uma proposta sob medida: o valor depende da quantidade de peças, do prazo de locação e da logística, por isso não trabalhamos com tabela fixa. Fale direto com a ${ARGENTO.contactShort}, nossa gestora comercial, pelo WhatsApp <a data-wa href='#'>${ARGENTO.whatsappLabel}</a> e, se tiver, envie as plantas da obra.`,
+    go: ["enviar_projeto", "prazo_locacao", "contato"] },
+  { id: "enviar_projeto", q: "O que enviar para receber uma proposta?", faq: true,
     k: ["enviar", "mandar", "o que preciso", "informacoes", "documento", "planta", "plantas", "dwg", "pdf", "projeto estrutural", "fotos"],
     a: "Quanto mais, melhor: <b>projeto estrutural ou plantas de fôrma</b> (PDF/DWG), <b>área e espessura das lajes</b>, <b>pé-direito</b>, <b>cidade da obra</b> e <b>cronograma de concretagens</b>. Não tem projeto ainda? Mande fotos e medidas aproximadas que já conseguimos orientar.",
     go: ["orcamento", "projeto"] },
@@ -258,10 +258,10 @@ window.KB = [
 /* conversas sociais / utilitárias do bot (não aparecem no FAQ) */
 window.KB_SOCIAL = [
   { id: "oi", k: ["oi", "ola", "olá", "bom dia", "boa tarde", "boa noite", "eai", "e ai", "opa", "hello", "hey", "tudo bem"],
-    a: "Olá! 👷 Sou o assistente da <b>Argento Escoramentos</b>. Posso tirar dúvidas sobre escoramento, normas, prazos, entrega e já adiantar o seu orçamento. Por onde começamos?",
+    a: "Olá! 👷 Sou o assistente da <b>Argento Escoramentos</b>. Posso tirar dúvidas sobre escoramento, normas, prazos, entrega e te colocar em contato com a nossa equipe. Por onde começamos?",
     go: ["orcamento", "equipamentos", "regioes", "projeto"] },
   { id: "obrigado", k: ["obrigado", "obrigada", "valeu", "vlw", "agradeco", "show", "perfeito", "otimo", "beleza", "massa", "top"],
-    a: "Imagina! Se precisar de mais alguma coisa, é só chamar. Quer já encaminhar seu orçamento?",
+    a: "Imagina! Se precisar de mais alguma coisa, é só chamar. Quer falar com a nossa equipe?",
     go: ["orcamento", "contato"] },
   { id: "tchau", k: ["tchau", "ate mais", "falou", "flw", "ate logo", "encerrar"],
     a: "Até logo! Boa obra e conte com a Argento. 🏗️",

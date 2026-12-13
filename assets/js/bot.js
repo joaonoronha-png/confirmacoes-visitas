@@ -1,7 +1,7 @@
 /* =========================================================
    ASSISTENTE ARGENTO — chatbot de perguntas frequentes
    Funciona 100% no navegador: entende a pergunta por palavras-chave,
-   sugere próximos assuntos, monta pedido de orçamento e passa para
+   sugere próximos assuntos e passa para
    o WhatsApp quando precisa de um humano.
    ========================================================= */
 (() => {
@@ -15,7 +15,7 @@
   const root = $("#bot"), panel = $("#botPanel"), fab = $("#botFab"), msgs = $("#botMsgs"), chips = $("#botChips"), form = $("#botForm"), input = $("#botInput"), hint = $("#botHint");
   const STORE = "argento-bot-v1";
   let history = [];  // {who, html}
-  let flow = null;   // fluxo de orçamento em andamento
+  let flow = null;   // fluxo guiado em andamento (não usado no momento)
   let lastQuestion = "";
 
   const store = {
@@ -50,7 +50,7 @@
   }
   const chipsFor = (ids) => ids.filter((id) => byId[id]).map((id) => ({ id, label: byId[id].q || id }));
   const defaultChips = () => setChips([
-    { label: "💰 Quero um orçamento", run: startQuote },
+    { label: "💬 Falar com a Bibiana", run: handoff },
     ...chipsFor(["equipamentos", "regioes", "projeto", "frete", "desforma", "normas", "contato"]),
   ]);
 
@@ -105,17 +105,13 @@
 
     const it = forcedId ? byId[forcedId] : match(text).top;
     if (it) {
-      if (it.action === "quote") {
-        await botSay(ans(it), []);
-        return startQuote(true);
-      }
       return botSay(ans(it), chipsFor(it.go || []).concat([{ label: "💬 Falar com a equipe", run: handoff }]));
     }
 
     const { ranked } = match(text);
     const sug = ranked.filter((r) => byId[r.it.id].q).slice(0, 3).map((r) => r.it.id);
     await botSay(
-      `Hmm, não tenho certeza se entendi. ${sug.length ? "Talvez você queira saber:" : "Posso te ajudar com orçamento, equipamentos, normas, prazos e entrega."}<br>` +
+      `Hmm, não tenho certeza se entendi. ${sug.length ? "Talvez você queira saber:" : "Posso te ajudar com equipamentos, normas, prazos, entrega e contato."}<br>` +
       `<a class="wa-btn" href="${window.argentoWa(`Olá! Tenho uma dúvida: ${text}`)}" target="_blank" rel="noopener">Perguntar à equipe no WhatsApp</a>`,
       sug.length ? chipsFor(sug).concat([{ label: "Ver todos os assuntos", run: menu }]) : []
     );
@@ -123,64 +119,13 @@
 
   function menu() {
     botSay("Aqui estão os assuntos que eu domino. Toque em um:", [], 300).then(() =>
-      setChips([{ label: "💰 Orçamento", run: startQuote }, ...chipsFor(KB.map((k) => k.id).filter((id) => id !== "orcamento"))])
+      setChips([{ label: "💬 Falar com a Bibiana", run: handoff }, ...chipsFor(KB.map((k) => k.id))])
     );
   }
 
   function handoff() {
     const txt = lastQuestion ? `Olá! Vim pelo site da Argento. Minha dúvida: ${lastQuestion}` : undefined;
     botSay(`Claro! Nossa equipe técnica responde pelo WhatsApp em horário comercial (${C.hours}).<br><a class="wa-btn" href="${window.argentoWa(txt)}" target="_blank" rel="noopener">Abrir WhatsApp</a>`, []);
-  }
-
-  /* ---------------- fluxo de orçamento ---------------- */
-  function startQuote(skipIntro) {
-    const data = {};
-    const steps = [
-      { key: "tipo", q: "Qual o <b>tipo de obra</b>?", opts: ["Residencial", "Comercial", "Pública", "Industrial", "Ponte/viaduto", "Recuperação estrutural"] },
-      { key: "elemento", q: "O que precisa ser escorado?", opts: ["Laje maciça", "Laje nervurada", "Vigas", "Balanços", "Estrutura especial"] },
-      { key: "area", q: "Qual a <b>área aproximada</b> por concretagem (m²)? Pode digitar só o número.", opts: ["Até 100 m²", "100–500 m²", "500–1.000 m²", "Mais de 1.000 m²"] },
-      { key: "altura", q: "E o <b>pé-direito</b> (altura até a laje)?", opts: ["Até 3 m", "3 a 4,5 m", "4,5 a 8 m", "Mais de 8 m"] },
-      { key: "cidade", q: "Em qual <b>cidade/UF</b> fica a obra?", opts: [] },
-      { key: "inicio", q: "Quando pretende começar?", opts: ["Imediato", "Em até 30 dias", "1 a 3 meses", "Planejando"] },
-      { key: "nome", q: "Para finalizar: qual o seu <b>nome</b> (e empresa, se quiser)?", opts: [] },
-    ];
-    let i = 0;
-    const next = () => {
-      const s = steps[i];
-      botSay(s.q, [], 450).then(() => setChips(s.opts.map((o) => ({ label: o, run: () => ask(o) })).concat([{ label: "✕ Cancelar", run: cancel }])));
-      input.placeholder = "Digite sua resposta…";
-    };
-    const cancel = () => { flow = null; input.placeholder = "Digite sua pergunta…"; bubble("user", "Cancelar"); botSay("Sem problemas! Se quiser, retomamos depois. Posso ajudar com outra coisa?"); };
-    flow = {
-      step(text) {
-        if (/^(cancelar|sair|parar)$/i.test(norm(text))) { flow = null; input.placeholder = "Digite sua pergunta…"; return botSay("Ok, cancelei o orçamento. Posso ajudar com outra dúvida?"); }
-        data[steps[i].key] = text;
-        i++;
-        if (i < steps.length) return next();
-        flow = null;
-        input.placeholder = "Digite sua pergunta…";
-        const msg = [
-          "Olá, Argento! Gostaria de um orçamento de escoramento (via assistente do site).",
-          "",
-          `• Nome: ${data.nome}`,
-          `• Tipo de obra: ${data.tipo}`,
-          `• Elemento: ${data.elemento}`,
-          `• Área por concretagem: ${data.area}`,
-          `• Pé-direito: ${data.altura}`,
-          `• Local: ${data.cidade}`,
-          `• Início: ${data.inicio}`,
-        ].join("\n");
-        botSay(
-          `Perfeito, ${esc(data.nome.split(" ")[0])}! Resumo do pedido:<br><br>` +
-          `🏗️ ${esc(data.tipo)} · ${esc(data.elemento)}<br>📐 ${esc(data.area)} · pé-direito ${esc(data.altura)}<br>📍 ${esc(data.cidade)} · início: ${esc(data.inicio)}<br><br>` +
-          `Envie agora para a equipe técnica — se tiver plantas ou projeto, anexe na conversa. 👇<br>` +
-          `<a class="wa-btn" href="${window.argentoWa(msg)}" target="_blank" rel="noopener">Enviar pedido no WhatsApp</a>`,
-          chipsFor(["enviar_projeto", "prazo_locacao", "frete"])
-        );
-      },
-    };
-    if (skipIntro !== true) botSay("Vamos lá! São só 7 perguntas rápidas. 📋", [], 350).then(next);
-    else next();
   }
 
   /* ---------------- abrir/fechar ---------------- */
@@ -201,7 +146,7 @@
       } else {
         const h = new Date().getHours();
         const sauda = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
-        botSay(`${sauda}! 👷 Sou o <b>assistente virtual da Argento Escoramentos</b>.<br>Pergunte o que quiser sobre escoramento, normas, prazos, entrega ou peça seu orçamento.`, [], 500);
+        botSay(`${sauda}! 👷 Sou o <b>assistente virtual da Argento Escoramentos</b>.<br>Pergunte o que quiser sobre escoramento, normas, prazos, entrega ou fale com a nossa equipe.`, [], 500);
       }
     }
     if (typeof q === "string" && q.trim()) setTimeout(() => ask(q), 600);
