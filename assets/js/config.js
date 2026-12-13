@@ -3,7 +3,7 @@
    (botões de WhatsApp, telefone, e-mail, endereço e mapa).
    ========================================================= */
 window.ARGENTO = {
-  // WhatsApp só com números: 55 + DDD + número  (ex.: 5521999998888)
+  // WhatsApp só com números: 55 + DDD + número
   whatsapp: "5521999732284",
   whatsappLabel: "(21) 99973-2284",
 
