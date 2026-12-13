@@ -7,11 +7,10 @@ Site estático (HTML + CSS + JS puro, sem build). Basta abrir `index.html` ou en
 - **Capa** com fotos reais das obras e atalho para a obra em destaque.
 - **Faixa de obras** fina e discreta, sempre em movimento.
 - **Soluções A–F** em carrossel lateral, com a foto ocupando o cartão.
-- **Raio-X do escoramento**: botão que abre o diagrama interativo numa tela própria.
 - **Obras**: destaque do Hospital Barra D'Or, galeria filtrável por estado e lightbox (setas, teclado, swipe).
 - **Processo** em 6 etapas com linha de progresso.
-- **Localização**: mapa interativo (Leaflet, satélite) com a sede, as obras, filtros e "Como chegar" (Uber, Mapas do iPhone, Waze, Google Maps).
-- **Contato**: cartão da gerente comercial (WhatsApp e Ligar), e-mail, horário com aviso de "aberto/fechado agora" e o atalho "Alguma dúvida? Chamar no WhatsApp".
+- **Localização**: mapa interativo (Leaflet, satélite) com a sede (Città América, Barra da Tijuca), as obras e os filtros.
+- **Contato**: cartão da gestora comercial (só WhatsApp), e-mail e o atalho "Alguma dúvida? Chamar no WhatsApp".
 - **Botão flutuante de WhatsApp.**
 
 O site não tem pedido de orçamento nem assistente virtual: o contato é sempre pelo WhatsApp.
@@ -29,10 +28,10 @@ Se o domínio não tiver hospedagem, dá para publicar pelo Lovable e ligar o do
 ## Onde editar
 | O quê | Arquivo |
 |---|---|
-| WhatsApp, telefone, e-mail, endereço, horário, coordenadas da sede | `assets/js/config.js` |
+| WhatsApp, e-mail, endereço e coordenadas da sede | `assets/js/config.js` |
 | Obras (nome, cidade, fotos, coordenadas) | `assets/js/data.js` → `OBRAS` |
-| Textos do raio-X | `assets/js/data.js` → `XRAY` |
 | Fotos | `assets/img/obras/` |
 
-> Contato comercial: Bibiana Lemos Mendes Vassallo (Gerente Comercial) · WhatsApp/telefone +55 21 99973-2284.
-> ⚠️ Ainda provisórios em `config.js`: **e-mail**, **endereço da sede** (e coordenadas do mapa) e **horário**.
+> Contato comercial: Bibiana Mendes (Gestora Comercial) · WhatsApp +55 21 99973-2284 · bibiana@argento1.com.br.
+> Sede: Av. das Américas, 700, Bloco 1, Sala 210 — Città América, Barra da Tijuca, Rio de Janeiro – RJ.
+> O site não mostra horário de atendimento, não tem "Como chegar" nem botão "Ligar". O arquivo `assets/js/hours.js` sobrou do antigo horário, não é mais usado pelo site e pode ser apagado.

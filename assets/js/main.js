@@ -14,27 +14,12 @@
 
   function bindContacts(root = document) {
     $$("[data-wa]", root).forEach((a) => { if (!a.dataset.waText) { a.href = waLink(); } else { a.href = waLink(a.dataset.waText); } a.target = "_blank"; a.rel = "noopener"; });
-    $$("[data-tel]", root).forEach((a) => (a.href = `tel:${C.phone}`));
     $$("[data-mail]", root).forEach((a) => (a.href = `mailto:${C.email}`));
     $$("[data-cfg]", root).forEach((el) => { const v = C[el.dataset.cfg]; if (v) el.textContent = v; });
   }
   window.argentoBind = bindContacts;
   bindContacts();
   $("#year").textContent = new Date().getFullYear();
-
-  /* ---------- bolinha "aberto agora" ---------- */
-  const statusEl = $("[data-open-status]");
-  if (statusEl && typeof window.argentoOpenStatus === "function") {
-    const statusText = $("[data-open-text]", statusEl);
-    const paintStatus = () => {
-      const s = window.argentoOpenStatus();
-      statusEl.hidden = false;
-      statusEl.classList.toggle("is-open", s.open);
-      statusText.textContent = `${s.label} · ${s.detail}`;
-    };
-    paintStatus();
-    setInterval(paintStatus, 60000);
-  }
 
   /* =========================================================
      INTRO
@@ -148,50 +133,6 @@
       b.addEventListener("mouseleave", () => (b.style.transform = ""));
     });
   }
-
-  /* =========================================================
-     RAIO-X
-     ========================================================= */
-  const xray = $("#xray");
-  const parts = window.XRAY;
-  let xi = 0;
-  const dots = $("#xrDots");
-  dots.innerHTML = parts.map(() => "<span></span>").join("");
-  function showPart(i, focus = true) {
-    xi = (i + parts.length) % parts.length;
-    const p = parts[xi];
-    const info = $(".xray__info");
-    info.classList.remove("is-swap"); void info.offsetWidth; info.classList.add("is-swap");
-    $("#xrNum").textContent = xi + 1; $("#xrTitle").textContent = p.t; $("#xrText").textContent = p.d; $("#xrTip").textContent = p.tip;
-    $$("span", dots).forEach((d, k) => d.classList.toggle("is-on", k === xi));
-    $$(".hot", xray).forEach((h) => h.classList.toggle("is-on", h.dataset.part === p.part));
-    if (focus) {
-      xray.classList.add("has-focus");
-      $$(".x-part", xray).forEach((g) => g.classList.toggle("is-focus", g.dataset.part === p.part));
-    }
-  }
-  $$(".hot", xray).forEach((h) => h.addEventListener("click", () => showPart(parts.findIndex((p) => p.part === h.dataset.part))));
-  $$(".x-part", xray).forEach((g) => g.addEventListener("click", () => showPart(parts.findIndex((p) => p.part === g.dataset.part))));
-  $("#xrNext").addEventListener("click", () => showPart(xi + 1));
-  $("#xrPrev").addEventListener("click", () => showPart(xi - 1));
-  $(".xray__svg").addEventListener("mouseleave", () => { xray.classList.remove("has-focus"); });
-  showPart(0, false);
-  const xModal = $("#xrayModal");
-  let xLastFocus = null;
-  function openXray() {
-    xLastFocus = document.activeElement;
-    xray.classList.remove("is-built", "has-focus");
-    xModal.hidden = false; document.body.style.overflow = "hidden";
-    showPart(0, false);
-    requestAnimationFrame(() => requestAnimationFrame(() => xray.classList.add("is-built")));
-    $("#xrayClose").focus({ preventScroll: true });
-  }
-  function closeXray() { xModal.hidden = true; document.body.style.overflow = ""; xLastFocus && xLastFocus.focus && xLastFocus.focus({ preventScroll: true }); }
-  window.argentoOpenXray = openXray;
-  document.addEventListener("click", (e) => { if (e.target.closest('[data-open-xray], a[href="#raio-x"]')) { e.preventDefault(); openXray(); } });
-  $("#xrayClose").addEventListener("click", closeXray);
-  xModal.addEventListener("click", (e) => { if (e.target === xModal) closeXray(); });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && !xModal.hidden) closeXray(); });
 
   /* =========================================================
      SOLUÇÕES — carrossel lateral A–F
@@ -355,18 +296,18 @@
     let hqMarker;
     const hqIcon = L.divIcon({ className: "pin-wrap", html: '<div class="pin pin--hq"></div>', iconSize: [48, 54], iconAnchor: [24, 54], popupAnchor: [0, -50] });
     const sede = L.layerGroup([
-      hqMarker = L.marker(C.hq, { icon: hqIcon, title: "Sede Argento" }).bindPopup(`<div class="pop"><b>Argento Escoramentos</b><span>${C.address}<br>${C.hours}</span><br><button type="button" class="pop__route" data-route-to="${C.hq.join(",")}" data-route-name="Argento Escoramentos" data-route-addr="${C.address}">Como chegar</button></div>`),
+      hqMarker = L.marker(C.hq, { icon: hqIcon, title: "Sede Argento" }).bindPopup(`<div class="pop"><b>Argento Escoramentos</b><span>${C.address}</span></div>`),
     ]);
     const obras = L.layerGroup(window.OBRAS.map((o, i) => {
       const ic = L.divIcon({ className: "pin-wrap", html: `<div class="pin">${o.uf}</div>`, iconSize: [30, 34], iconAnchor: [15, 34], popupAnchor: [0, -30] });
       return L.marker(o.coords, { icon: ic, title: o.nome }).bindPopup(
-        `<div class="pop"><img src="${o.fotos[0]}" alt=""><b>${o.nome}</b><span>${o.cidade}/${o.uf} · ${o.seg}</span>${o.aprox ? `<em class="pop__aprox">Localização aproximada (cidade)</em>` : ""}<br><button type="button" data-obra="${o.id}">Ver galeria (${o.fotos.length})</button>${o.aprox ? "" : ` <button type="button" class="pop__zoom" data-zoom="${o.coords.join(",")}">Ver de perto</button> <button type="button" class="pop__route" data-route-to="${o.coords.join(",")}" data-route-name="${o.nome}">Como chegar</button>`}</div>`
+        `<div class="pop"><img src="${o.fotos[0]}" alt=""><b>${o.nome}</b><span>${o.cidade}/${o.uf} · ${o.seg}</span>${o.aprox ? `<em class="pop__aprox">Localização aproximada (cidade)</em>` : ""}<br><button type="button" data-obra="${o.id}">Ver galeria (${o.fotos.length})</button>${o.aprox ? "" : ` <button type="button" class="pop__zoom" data-zoom="${o.coords.join(",")}">Ver de perto</button>`}</div>`
       );
     }));
     if (D) {
       const dIcon = L.divIcon({ className: "pin-wrap", html: '<div class="pin pin--star">★</div>', iconSize: [40, 46], iconAnchor: [20, 46], popupAnchor: [0, -42] });
       const dm = L.marker(D.coords, { icon: dIcon, title: D.nome, zIndexOffset: 1000 }).bindPopup(
-        `<div class="pop">${D.fotos[0] ? `<img src="${D.fotos[0]}" alt="">` : ""}<b>★ ${D.nome}</b><span>${D.cidade}/${D.uf} · ${D.seg}</span><br><button type="button" data-destaque>Ver obra em destaque</button> <button type="button" class="pop__zoom" data-zoom="${D.coords.join(",")}">Ver de perto</button> <button type="button" class="pop__route" data-route-to="${D.coords.join(",")}" data-route-name="${D.nome}">Como chegar</button></div>`
+        `<div class="pop">${D.fotos[0] ? `<img src="${D.fotos[0]}" alt="">` : ""}<b>★ ${D.nome}</b><span>${D.cidade}/${D.uf} · ${D.seg}</span><br><button type="button" data-destaque>Ver obra em destaque</button> <button type="button" class="pop__zoom" data-zoom="${D.coords.join(",")}">Ver de perto</button></div>`
       );
       obras.addLayer(dm);
       window.argentoFocusDestaque = () => { if (!map.hasLayer(obras)) { obras.addTo(map); $('[data-layer="obras"]').classList.add("is-on"); } map.flyTo(D.coords, Math.min(13, map.getMaxZoom()), { duration: 1.2 }); setTimeout(() => dm.openPopup(), 1300); };
@@ -381,8 +322,6 @@
       const el = e.popup.getElement();
       const b = el.querySelector("[data-obra]"); if (b) b.addEventListener("click", () => window.argentoOpenObra(b.dataset.obra));
       const d = el.querySelector("[data-destaque]"); if (d) d.addEventListener("click", () => $("#destaque").scrollIntoView({ behavior: "smooth", block: "start" }));
-      const rb = el.querySelector("[data-route-to]");
-      if (rb) rb.addEventListener("click", () => openRoutes(rb.dataset.routeName, rb.dataset.routeTo.split(",").map(Number), rb.dataset.routeAddr || ""));
       const zb = el.querySelector("[data-zoom]");
       if (zb) zb.addEventListener("click", () => { const c = zb.dataset.zoom.split(",").map(Number); map.closePopup(); map.flyTo(c, 17, { duration: 1.4 }); });
     });
@@ -401,32 +340,6 @@
     $("#mapFit").addEventListener("click", fitAll);
     setTimeout(fitAll, 400);
   }
-  /* ---------- como chegar (Uber, Mapas do iPhone, Waze, Google Maps) ---------- */
-  const routeSheet = $("#routeSheet");
-  let routeLastFocus = null;
-  function openRoutes(name, coords, address = "") {
-    const [la, lo] = coords, nm = encodeURIComponent(name);
-    const links = {
-      uber: `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[latitude]=${la}&dropoff[longitude]=${lo}&dropoff[nickname]=${nm}${address ? `&dropoff[formatted_address]=${encodeURIComponent(address)}` : ""}`,
-      apple: `https://maps.apple.com/?daddr=${la},${lo}&q=${nm}`,
-      waze: `https://waze.com/ul?ll=${la},${lo}&navigate=yes`,
-      google: `https://www.google.com/maps/dir/?api=1&destination=${la},${lo}`,
-    };
-    $$("[data-route]", routeSheet).forEach((a) => (a.href = links[a.dataset.route]));
-    $("#rsTitle").textContent = name;
-    $("#rsSub").textContent = address;
-    routeLastFocus = document.activeElement;
-    routeSheet.hidden = false;
-    $("a", routeSheet).focus({ preventScroll: true });
-  }
-  function closeRoutes() { routeSheet.hidden = true; routeLastFocus && routeLastFocus.focus && routeLastFocus.focus({ preventScroll: true }); }
-  window.argentoRoutes = openRoutes;
-  $("#routeClose").addEventListener("click", closeRoutes);
-  routeSheet.addEventListener("click", (e) => { if (e.target === routeSheet) closeRoutes(); });
-  $$("a", routeSheet).forEach((a) => a.addEventListener("click", () => setTimeout(closeRoutes, 50)));
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && !routeSheet.hidden) closeRoutes(); });
-  $("#routeBtn").addEventListener("click", (e) => { e.preventDefault(); openRoutes("Argento Escoramentos", C.hq, C.address); });
-
   new IntersectionObserver((en, o) => { if (en[0].isIntersecting) { initMap(); o.disconnect(); } }, { rootMargin: "300px" }).observe($("#map"));
 
   onScroll();

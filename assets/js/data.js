@@ -70,14 +70,3 @@ window.DESTAQUE = {
   fotos: [],
 };
 window.DESTAQUE.fotos = window.DESTAQUE.fotos.map(IMG);
-
-/* ================= RAIO-X ================= */
-window.XRAY = [
-  { part: "laje", t: "Laje de concreto", d: "O concreto fresco pesa cerca de 2.500 kg/m³. Até atingir a resistência de projeto, todo esse peso — mais o de pessoas e equipamentos — é transferido para o escoramento.", tip: "Laje de 12 cm ≈ 300 kg/m² só de concreto." },
-  { part: "barrote", t: "Barrotes / vigas secundárias", d: "Ficam logo abaixo da fôrma e recebem a carga da laje, distribuindo-a para as vigas principais. O espaçamento deles define a deformação do assoalho.", tip: "Espaçamento errado = laje “barriguda”." },
-  { part: "viga", t: "Vigas principais", d: "Metálicas ou de madeira, levam a carga dos barrotes até os forcados. A capacidade da viga e o vão entre escoras precisam conversar.", tip: "É aqui que o projeto economiza peças." },
-  { part: "forcado", t: "Forcado (cabeçal)", d: "A peça em “U” no topo da escora — a mesma do nosso logo. Encaixa e trava a viga, garantindo que a carga desça centrada pela escora.", tip: "Carga excêntrica reduz muito a capacidade da escora." },
-  { part: "escora", t: "Escora metálica regulável", d: "Tubos telescópicos com ajuste fino de altura por rosca e pino. Cada modelo tem capacidade de carga que varia com a altura de trabalho.", tip: "Quanto mais estendida, menor a carga admissível." },
-  { part: "contraventamento", t: "Contraventamento", d: "Travamentos horizontais e diagonais que impedem a flambagem e o deslocamento lateral do conjunto — essencial em pés-direitos altos e torres.", tip: "Sem travamento, a escora trabalha “solta”." },
-  { part: "base", t: "Base e apoio no solo", d: "Placas de base e calços distribuem a carga no piso ou solo. Terreno mole, aterro ou laje inferior sem reescoramento são riscos clássicos.", tip: "Escoramento é tão forte quanto o seu apoio." },
-];
