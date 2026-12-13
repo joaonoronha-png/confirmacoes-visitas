@@ -5,7 +5,7 @@ Site estático (HTML + CSS + JS puro, sem build). Basta abrir `index.html` ou pu
 ## O que tem
 - **Intro animada** (logo montando + contagem) com botão **"Pular intro"** (também pula com Esc/Enter).
 - **Capa** com fotos reais das obras e atalho para a obra em destaque.
-- **Faixa de obras** sempre em movimento.
+- **Faixa de obras** fina e discreta, sempre em movimento.
 - **Soluções A–F** em carrossel lateral, com a foto ocupando o cartão.
 - **Raio-X do escoramento**: botão que abre o diagrama interativo numa tela própria.
 - **Obras**: destaque do Hospital Barra D'Or, galeria filtrável por estado e lightbox (setas, teclado, swipe).
