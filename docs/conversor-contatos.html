@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversor de Contatos</title>
+<style>
+  :root { --bg:#f4f1ea; --card:#fff; --ink:#1d2b26; --muted:#5d6b66; --accent:#14503f; --ok:#1f7a4d; --err:#a3302a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141a18; --card:#1e2624; --ink:#eef2f0; --muted:#a3b0ab; --accent:#4cc89c; --ok:#5fd49a; --err:#ff8a80; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:32px 16px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .card { background:var(--card); border-radius:16px; padding:20px; margin-bottom:16px; }
+  .step { font-weight:700; color:var(--accent); }
+  label.pick { display:block; border:2px dashed var(--accent); border-radius:12px; padding:22px; text-align:center; cursor:pointer; font-weight:600; }
+  input[type=file] { display:none; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:999px; padding:14px 22px; font-size:17px; font-weight:600; cursor:pointer; width:100%; }
+  @media (prefers-color-scheme: dark) { button { color:#0e1513; } }
+  button:disabled { opacity:.4; cursor:default; }
+  .msg { margin-top:12px; }
+  .ok { color:var(--ok); } .err { color:var(--err); }
+  .lock { font-size:14px; color:var(--muted); }
+  ol { padding-left:20px; margin:8px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Conversor de Contatos</h1>
+  <p class="sub">Transforma o arquivo do iCloud (.vcf) em planilha para o Outlook (.csv).</p>
+
+  <div class="card">
+    <p class="lock">🔒 Tudo acontece só neste computador. Nenhum contato é enviado para a internet.</p>
+  </div>
+
+  <div class="card">
+    <p><span class="step">1.</span> Escolha o arquivo baixado do iCloud (termina em <b>.vcf</b>):</p>
+    <label class="pick" for="file" id="pickLabel">Escolher arquivo .vcf</label>
+    <input type="file" id="file" accept=".vcf,text/vcard,text/x-vcard">
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="card">
+    <p><span class="step">2.</span> Baixe o arquivo pronto para o Outlook:</p>
+    <button id="dl" disabled>Baixar contatos-outlook.csv</button>
+  </div>
+
+  <div class="card">
+    <p><span class="step">3.</span> No Outlook na web:</p>
+    <ol>
+      <li>Abra <b>Pessoas</b> (ícone de pessoas na barra lateral).</li>
+      <li>Clique em <b>Gerenciar contatos</b> → <b>Importar contatos</b>.</li>
+      <li>Escolha o arquivo <b>contatos-outlook.csv</b> e clique em <b>Importar</b>.</li>
+    </ol>
+  </div>
+</main>
+<script>
+(function () {
+  var HEAD = ['First Name','Middle Name','Last Name','Company','Job Title','E-mail Address','E-mail 2 Address','E-mail 3 Address','Mobile Phone','Business Phone','Home Phone','Other Phone','Notes'];
+  var csv = null;
+
+  function unesc(v) { return v.replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1').trim(); }
+  function splitSemi(v) {
+    var out = [], cur = '';
+    for (var i = 0; i < v.length; i++) {
+      if (v[i] === '\\' && i + 1 < v.length) { cur += v[i] + v[i + 1]; i++; }
+      else if (v[i] === ';') { out.push(unesc(cur)); cur = ''; }
+      else cur += v[i];
+    }
+    out.push(unesc(cur));
+    return out;
+  }
+  function qp(v) {
+    try {
+      var bytes = v.replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/gi, function (_, h) { return String.fromCharCode(parseInt(h, 16)); });
+      return decodeURIComponent(escape(bytes));
+    } catch (e) { return v; }
+  }
+
+  function parse(text) {
+    var lines = text.replace(/\r\n/g, '\n').replace(/\n[ \t]/g, '').split('\n');
+    var cards = [], c = null;
+    lines.forEach(function (line) {
+      if (/^BEGIN:VCARD/i.test(line)) { c = { n: null, fn: '', org: '', title: '', emails: [], tels: [], note: '' }; return; }
+      if (/^END:VCARD/i.test(line)) { if (c) cards.push(c); c = null; return; }
+      if (!c) return;
+      var idx = line.indexOf(':'); if (idx < 0) return;
+      var left = line.slice(0, idx), val = line.slice(idx + 1);
+      var parts = left.split(';'), name = parts[0].replace(/^item\d+\./i, '').toUpperCase();
+      var params = parts.slice(1).join(';').toUpperCase();
+      if (/ENCODING=QUOTED-PRINTABLE/.test(params)) val = qp(val);
+      if (name === 'N') c.n = splitSemi(val);
+      else if (name === 'FN') c.fn = unesc(val);
+      else if (name === 'ORG') c.org = splitSemi(val).filter(Boolean).join(' - ');
+      else if (name === 'TITLE') c.title = unesc(val);
+      else if (name === 'EMAIL') c.emails.push(unesc(val));
+      else if (name === 'TEL') c.tels.push({ num: unesc(val).replace(/^tel:/i, ''), type: params });
+      else if (name === 'NOTE') c.note = unesc(val);
+    });
+    return cards;
+  }
+
+  function row(c) {
+    var n = c.n || [], last = n[0] || '', first = n[1] || '', middle = n[2] || '';
+    if (!first && !last) { var fn = (c.fn || c.org || '').split(' '); first = fn.shift() || ''; last = fn.join(' '); }
+    var mobile = [], work = [], home = [], other = [];
+    c.tels.forEach(function (t) {
+      if (/CELL|IPHONE|MOBILE/.test(t.type)) mobile.push(t.num);
+      else if (/WORK/.test(t.type)) work.push(t.num);
+      else if (/HOME/.test(t.type)) home.push(t.num);
+      else other.push(t.num);
+    });
+    // Sem tipo marcado, o primeiro número vira celular (é o que o WhatsApp usa).
+    if (!mobile.length && other.length) mobile.push(other.shift());
+    var extra = [].concat(mobile.slice(1), work.slice(1), home.slice(1), other.slice(1));
+    var note = [c.note].concat(extra.length ? ['Outros telefones: ' + extra.join(', ')] : []).filter(Boolean).join('\n');
+    return [first, middle, last, c.org, c.title, c.emails[0] || '', c.emails[1] || '', c.emails[2] || '',
+      mobile[0] || '', work[0] || '', home[0] || '', other[0] || '', note];
+  }
+
+  function toCsv(rows) {
+    return '﻿' + rows.map(function (r) {
+      return r.map(function (v) { v = String(v == null ? '' : v); return '"' + v.replace(/"/g, '""') + '"'; }).join(',');
+    }).join('\r\n') + '\r\n';
+  }
+
+  var msg = document.getElementById('msg'), dl = document.getElementById('dl');
+  document.getElementById('file').addEventListener('change', function (e) {
+    var f = e.target.files[0]; csv = null; dl.disabled = true;
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var cards = parse(String(r.result));
+      if (!cards.length) { msg.className = 'msg err'; msg.textContent = 'Não achei contatos nesse arquivo. Confira se é o .vcf exportado do iCloud.'; return; }
+      var withPhone = cards.filter(function (c) { return c.tels.length; }).length;
+      csv = toCsv([HEAD].concat(cards.map(row)));
+      msg.className = 'msg ok';
+      msg.textContent = '✓ ' + cards.length + ' contatos lidos (' + withPhone + ' com telefone). Agora clique em Baixar.';
+      document.getElementById('pickLabel').textContent = f.name;
+      dl.disabled = false;
+    };
+    r.onerror = function () { msg.className = 'msg err'; msg.textContent = 'Não consegui abrir o arquivo.'; };
+    r.readAsText(f, 'utf-8');
+  });
+  dl.addEventListener('click', function () {
+    if (!csv) return;
+    var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    var a = document.createElement('a'); a.href = url; a.download = 'contatos-outlook.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  });
+})();
+</script>
+</body>
+</html>
